@@ -22,6 +22,25 @@
 .catalogue-movie{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:13px;align-items:center;padding:10px;border:1px solid var(--line);background:#0d0e10;border-radius:9px;min-width:0}.catalogue-movie img{width:58px;height:76px;object-fit:cover;border-radius:5px;background:#202126}.catalogue-movie strong{display:block;font-size:13px;overflow-wrap:anywhere}.catalogue-movie small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.catalogue-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.catalogue-tags span{font-size:9px;color:#ffb3a4;background:#351c17;padding:3px 6px;border-radius:20px}@media(max-width:520px){.catalogue-movie{grid-template-columns:46px minmax(0,1fr)}.catalogue-movie img{width:46px;height:64px}.catalogue-movie>.pill{grid-column:2;justify-self:start}}body:not(.authenticated) .app{display:none}
 body.authenticated .login-gate{display:none}
 </style>
+
+<style id="studio-admin-refinement-from-main-admin">
+/* Port the main Admin Panel's latest visual refinements into Studio Administration only. */
+#administration{scroll-margin-top:90px}
+#administration .heading h1{letter-spacing:-.055em}
+#administration .card,#administration .table-wrap{border-color:#ffffff20;box-shadow:0 10px 28px #0003}
+#administration .card{transition:border-color .2s,transform .2s}
+#administration .card:hover{border-color:#ff806866}
+#administration .btn{border-radius:5px;min-height:42px;transition:transform .2s,border-color .2s,box-shadow .2s}
+#administration .btn:hover:not(:disabled){transform:translateY(-1px);border-color:#ff8068;box-shadow:0 8px 22px #ff57381b}
+#administration input:focus-visible,#administration textarea:focus-visible,#administration select:focus-visible{outline:2px solid #ff8068;outline-offset:2px}
+#administration .catalogue-movie{grid-template-columns:58px minmax(0,1fr) auto auto auto auto;gap:10px;border-color:#ffffff20;transition:border-color .2s,background .2s}
+#administration .catalogue-movie:hover{border-color:#ff806866;background:#ff573806}
+#administration .catalogue-movie img{width:58px;height:76px;object-fit:cover;border-radius:5px}
+#administration .trend-row{border-color:#ffffff20!important;border-radius:7px!important}
+#administration .trend-row:hover{border-color:#ff806866!important}
+@media(max-width:760px){#administration .catalogue-movie{grid-template-columns:46px minmax(0,1fr);align-items:start}#administration .catalogue-movie img{width:46px;height:64px}#administration .catalogue-movie>.pill,#administration .catalogue-movie>button{grid-column:2;justify-self:start}#administration .heading{align-items:flex-start;flex-direction:column}#administration .card{padding:14px}}
+@media(prefers-reduced-motion:reduce){#administration *{transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 
