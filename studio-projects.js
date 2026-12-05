@@ -80,6 +80,7 @@ async function loadPendingProjects() {
         else update.rejectedAt = serverTimestamp();
         await updateDoc(doc(db,"creatorProjects",id), update);
         setStatus(action === "approve" ? "Project approved. It can now appear in Creator Lab → Projects." : "Project rejected.");
+        busy = false;
         await loadPendingProjects();
       } catch (error) {
         console.error("[PlotLab Studio] Project moderation failed:",error);
