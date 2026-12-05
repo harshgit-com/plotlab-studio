@@ -119,6 +119,11 @@ body.authenticated .login-gate{display:none}
   <div class="card"><div class="stat-top">Featured</div><div class="stat-value" id="studioMovieFeatured">—</div><div class="stat-foot">Featured titles</div></div>
   <div class="card"><div class="stat-top">Trending</div><div class="stat-value" id="studioMovieTrending">—</div><div class="stat-foot">Trending titles</div></div>
  </div>
+ <div class="card" id="creatorProjectApprovals" style="margin-bottom:16px">
+  <div class="card-head" style="flex-wrap:wrap"><div><h3 style="margin:0">Creator project approvals</h3><span class="muted" style="font-size:10px">Review projects submitted by Creator Lab members before they appear publicly</span></div><div style="display:flex;gap:8px;align-items:center"><span class="pill orange" id="studioProjectPendingCount">0 pending</span><button class="btn" id="refreshStudioProjects" type="button">↻ Refresh</button></div></div>
+  <div id="studioProjectApprovalStatus" class="muted" role="status" aria-live="polite" style="font-size:12px;padding:8px 0">Waiting for owner authentication…</div>
+  <div id="studioProjectApprovalList" class="grid" style="gap:9px"><div class="empty">Pending creator projects will appear here.</div></div>
+ </div>
  <div class="card" style="margin-bottom:16px;border-color:#713326">
   <div class="card-head" style="margin-bottom:8px"><div><h3 style="margin:0">Public movie visibility</h3><span class="muted" style="font-size:10px">Owner-only · catalogue-wide control</span></div><span class="pill orange" id="catalogueVisibilityBadge">Checking…</span></div>
   <label style="display:flex;align-items:center;gap:11px;cursor:pointer;font-weight:650;font-size:13px"><input id="catalogueVisibilityToggle" type="checkbox" style="width:18px;height:18px;accent-color:#ff5738"> Hide all movies on the public PlotLab website</label>
@@ -422,4 +427,4 @@ onAuthStateChanged(auth,async user=>{
  }catch(error){showStatus("Could not verify this account. Please sign in again.");await signOut(auth);}
 });
 </script>
-<script type="module" src="./studio-movies.js"></script><script type="module" src="./studio-catalogue-visibility.js"></script><script type="module" src="./studio-insights.js"></script><script type="module" src="./studio-community.js"></script><script type="module" src="./studio-people.js"></script><script type="module" src="./studio-audit.js"></script><script type="module" src="./studio-workspace.js"></script></body></html>
+<script type="module" src="./studio-projects.js"></script><script type="module" src="./studio-movies.js"></script><script type="module" src="./studio-catalogue-visibility.js"></script><script type="module" src="./studio-insights.js"></script><script type="module" src="./studio-community.js"></script><script type="module" src="./studio-people.js"></script><script type="module" src="./studio-audit.js"></script><script type="module" src="./studio-workspace.js"></script></body></html>
