@@ -70,14 +70,12 @@ async function loadPendingProjects() {
       const siblings = list.querySelectorAll("button");
       siblings.forEach(b => b.disabled = true);
       try {
+        // Keep this update aligned with firestore.rules:
+        // the verified admin may change only status and updatedAt.
         const update = {
           status: action === "approve" ? "approved" : "rejected",
-          updatedAt: serverTimestamp(),
-          reviewedAt: serverTimestamp(),
-          reviewedBy: auth.currentUser?.email || OWNER_EMAIL
+          updatedAt: serverTimestamp()
         };
-        if (action === "approve") update.approvedAt = serverTimestamp();
-        else update.rejectedAt = serverTimestamp();
         await updateDoc(doc(db,"creatorProjects",id), update);
         setStatus(action === "approve" ? "Project approved. It can now appear in Creator Lab → Projects." : "Project rejected.");
         busy = false;
