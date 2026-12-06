@@ -1,6 +1,6 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, query, where, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDocFromServer, query, where, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const OWNER_EMAIL = "plotlab29@gmail.com";
 const firebaseConfig = {
@@ -53,7 +53,7 @@ async function loadPendingProjects() {
             <strong style="font-size:14px">${esc(p.title || "Untitled project")}</strong>
             <p class="muted" style="margin:5px 0;font-size:11px">${esc(p.projectType || "Project")} · ${esc(p.city || "Location not specified")}</p>
             <p style="margin:8px 0;color:#d6d2cd;font-size:12px;white-space:pre-wrap">${esc(p.description || "No description provided.")}</p>
-            <small class="muted">Submitted by ${esc(p.ownerName || "Creator")} · ${esc(dateLabel(p.createdAt))}</small>
+            <small class="muted">Submitted by ${esc(p.ownerName || "Creator")} · ${esc(dateLabel(p.createdAt))}</small><small class="muted" style="display:block;margin-top:4px">Project ID: ${esc(p.id)}</small>
             <div class="catalogue-tags" style="margin-top:9px"><span>Looking for: ${esc(p.rolesNeeded || "Not specified")}</span><span>Pending review</span></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -76,8 +76,13 @@ async function loadPendingProjects() {
           status: action === "approve" ? "approved" : "rejected",
           updatedAt: serverTimestamp()
         };
-        await updateDoc(doc(db,"creatorProjects",id), update);
-        setStatus(action === "approve" ? "Project approved. It can now appear in Creator Lab → Projects." : "Project rejected.");
+        const projectRef = doc(db,"creatorProjects",id);
+        await updateDoc(projectRef, update);
+        const verified = await getDocFromServer(projectRef);
+        const savedStatus = verified.exists() ? verified.data().status : null;
+        const expectedStatus = action === "approve" ? "approved" : "rejected";
+        if (savedStatus !== expectedStatus) throw new Error("Write completed but server read-back returned status: " + (savedStatus || "missing") + ". Project ID: " + id);
+        setStatus("Verified on Firestore: project " + id + " is " + savedStatus + ".");
         busy = false;
         await loadPendingProjects();
       } catch (error) {
