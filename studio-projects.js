@@ -39,8 +39,8 @@ async function loadCreatorListings() {
   setStatus("Loading live creator listings…");
   try {
     const [projectSnap, callSnap] = await Promise.all([
-      getDocs(query(collection(db,"creatorProjects"),where("status","==","approved"))),
-      getDocs(query(collection(db,"castingCalls"),where("status","==","approved")))
+      getDocs(query(collection(db,"creatorProjects"),where("status","in",["approved","pending_review"]))),
+      getDocs(query(collection(db,"castingCalls"),where("status","in",["approved","pending_review"])))
     ]);
     const rows = [
       ...projectSnap.docs.map(s => ({id:s.id,type:"project",...s.data()})),
@@ -57,7 +57,7 @@ async function loadCreatorListings() {
       const detail = isCall
         ? '<p class="muted" style="margin:5px 0;font-size:11px"><b>Role:</b> '+esc(item.roleNeeded||"Not specified")+' · '+esc(item.city||"Location not specified")+'</p><p style="margin:8px 0;color:#d6d2cd;font-size:12px">'+esc(item.description||"No description provided.")+'</p><small class="muted">Shoot: '+esc(item.shootDate||"Not specified")+' · Apply by '+esc(item.deadline||"Not specified")+'</small>'
         : '<p class="muted" style="margin:5px 0;font-size:11px">'+esc(item.projectType||"Project")+' · '+esc(item.city||"Location not specified")+'</p><p style="margin:8px 0;color:#d6d2cd;font-size:12px;white-space:pre-wrap">'+esc(item.description||"No description provided.")+'</p><small class="muted">Looking for: '+esc(item.rolesNeeded||"Not specified")+'</small>';
-      return '<article class="card" style="background:#0d0e10;padding:15px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div style="min-width:0;flex:1"><div class="catalogue-tags" style="margin-bottom:8px"><span>'+ (isCall ? "CASTING CALL" : "PROJECT") +'</span><span>Live</span></div><strong style="font-size:14px">'+esc(item.title||"Untitled listing")+'</strong>'+detail+'<small class="muted" style="display:block;margin-top:7px">Posted by '+esc(item.ownerName||"Creator")+' · '+esc(dateLabel(item.createdAt))+'</small><small class="muted" style="display:block;margin-top:4px">Listing ID: '+esc(item.id)+'</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-remove-listing="'+esc(item.id)+'" data-listing-type="'+item.type+'">Remove listing</button></div></div></article>';
+      return '<article class="card" style="background:#0d0e10;padding:15px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div style="min-width:0;flex:1"><div class="catalogue-tags" style="margin-bottom:8px"><span>'+ (isCall ? "CASTING CALL" : "PROJECT") +'</span><span>'+(item.status === "pending_review" ? "Legacy pending" : "Live")+'</span></div><strong style="font-size:14px">'+esc(item.title||"Untitled listing")+'</strong>'+detail+'<small class="muted" style="display:block;margin-top:7px">Posted by '+esc(item.ownerName||"Creator")+' · '+esc(dateLabel(item.createdAt))+'</small><small class="muted" style="display:block;margin-top:4px">Listing ID: '+esc(item.id)+'</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-remove-listing="'+esc(item.id)+'" data-listing-type="'+item.type+'">Remove listing</button></div></div></article>';
     }).join("");
     list.querySelectorAll("[data-remove-listing]").forEach(button => button.addEventListener("click", async () => {
       const id = button.dataset.removeListing;
