@@ -57,7 +57,7 @@ async function loadPendingCreatorListings() {
       const detail = isCall
         ? '<p class="muted" style="margin:5px 0;font-size:11px"><b>Role:</b> '+esc(item.roleNeeded||"Not specified")+' · '+esc(item.city||"Location not specified")+'</p><p style="margin:8px 0;color:#d6d2cd;font-size:12px">'+esc(item.description||"No description provided.")+'</p><small class="muted">Shoot: '+esc(item.shootDate||"Not specified")+' · Apply by '+esc(item.deadline||"Not specified")+'</small>'
         : '<p class="muted" style="margin:5px 0;font-size:11px">'+esc(item.projectType||"Project")+' · '+esc(item.city||"Location not specified")+'</p><p style="margin:8px 0;color:#d6d2cd;font-size:12px;white-space:pre-wrap">'+esc(item.description||"No description provided.")+'</p><small class="muted">Looking for: '+esc(item.rolesNeeded||"Not specified")+'</small>';
-      return '<article class="card" style="background:#0d0e10;padding:15px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div style="min-width:0;flex:1"><div class="catalogue-tags" style="margin-bottom:8px"><span>'+ (isCall ? "CASTING CALL" : "PROJECT") +'</span><span>Pending review</span></div><strong style="font-size:14px">'+esc(item.title||"Untitled listing")+'</strong>'+detail+'<small class="muted" style="display:block;margin-top:7px">Submitted by '+esc(item.ownerName||"Creator")+' · '+esc(dateLabel(item.createdAt))+'</small><small class="muted" style="display:block;margin-top:4px">Listing ID: '+esc(item.id)+'</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-listing-action="approve" data-listing-id="'+esc(item.id)+'" data-listing-type="'+item.type+'">Approve</button><button class="btn" type="button" data-listing-action="reject" data-listing-id="'+esc(item.id)+'" data-listing-type="'+item.type+'">Reject</button></div></div></article>';
+      return '<article class="card" style="background:#0d0e10;padding:15px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div style="min-width:0;flex:1"><div class="catalogue-tags" style="margin-bottom:8px"><span>'+(isCall?"CASTING CALL":"PROJECT")+'</span><span>Pending review</span></div><strong style="font-size:14px">'+esc(item.title||"Untitled listing")+'</strong>'+detail+'<small class="muted" style="display:block;margin-top:7px">Submitted by '+esc(item.ownerName||"Creator")+' · '+esc(dateLabel(item.createdAt))+'</small><small class="muted" style="display:block;margin-top:4px">Listing ID: '+esc(item.id)+'</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-listing-action="approve" data-listing-id="'+esc(item.id)+'" data-listing-type="'+item.type+'">Approve</button><button class="btn" type="button" data-listing-action="reject" data-listing-id="'+esc(item.id)+'" data-listing-type="'+item.type+'">Reject</button></div></div></article>';
     }).join("");
     list.querySelectorAll("[data-listing-action]").forEach(button => button.addEventListener("click", async () => {
       const id = button.dataset.listingId;
@@ -84,7 +84,6 @@ async function loadPendingCreatorListings() {
         const expectedStatus = action === "approve" ? "approved" : "rejected";
         if (savedStatus !== expectedStatus) throw new Error("Write completed but server read-back returned "+(savedStatus||"missing")+". Listing ID: "+id);
         setStatus("Verified on Firestore: "+label+" "+id+" is "+savedStatus+".");
-        busy = false;
         await loadPendingCreatorListings();
       } catch (error) {
         console.error("[PlotLab Studio] Creator listing review failed:",error);
@@ -94,15 +93,8 @@ async function loadPendingCreatorListings() {
     }));
     setStatus("Connected · "+rows.length+" creator listing"+(rows.length===1?"":"s")+" awaiting review.");
   } catch (error) {
-        console.error("[PlotLab Studio] Creator listing removal failed:",error);
-        setStatus("Could not remove listing ("+(error.code||error.message||"unknown error")+"). Check Studio admin permissions and Firestore rules.",true);
-        list.querySelectorAll("button").forEach(b => b.disabled = false);
-      }
-    }));
-    setStatus("Connected · "+rows.length+" live creator listing"+(rows.length===1?"":"s")+". Review and remove unsuitable listings here.");
-  } catch (error) {
-    console.error("[PlotLab Studio] Creator listings load failed:",error);
-    list.innerHTML = '<div class="empty">Could not load creator listings. Check Firestore read rules for the verified Studio owner.</div>';
+    console.error("[PlotLab Studio] Creator submissions load failed:",error);
+    list.innerHTML = '<div class="empty">Could not load pending creator submissions. Check Studio permissions and Firestore rules.</div>';
     count.textContent = "Unavailable";
     setStatus("Could not read creatorProjects / castingCalls ("+(error.code||error.message||"unknown error")+").",true);
   } finally {
